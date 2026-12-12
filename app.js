@@ -37,6 +37,7 @@ let mouseX = canvas.width / 2;
 let mouseY = canvas.height / 2;
 let justClicked = false;
 let gameScreen = 'menu';
+let countdown = 0;
 let score = 0;
 let urTicks = [];
 let start = {
@@ -95,7 +96,7 @@ canvas.addEventListener('mousedown', () => {
 });
 
 window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && gameScreen === 'demo') {
+    if (event.key === 'Escape' && (gameScreen === 'demo'|| gameScreen === 'game')) {
         song.pause();
         song.currentTime = 0;
         gameScreen = 'menu';
@@ -403,6 +404,7 @@ function animate() {
         if(hoveringLogo){
             menuOpen = !menuOpen;
         } else if (hoveringStart) {
+            countdown = performance.now() + 3000;
             gameScreen = 'game';
             canvas.requestPointerLock();
         } else if (slower) {
@@ -422,7 +424,8 @@ function animate() {
             urTicks = [];
             song.currentTime = 0;
             song.playbackRate = songSpeed;
-            song.play().catch(err => console.error('song failed:', err));
+            // song.play().catch(err => console.error('song failed:', err));
+            countdown = performance.now() + 3000;
             gameScreen = 'demo';
             canvas.requestPointerLock();
         }
@@ -466,7 +469,21 @@ function animate() {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillText('Score: ' + score, canvas.width - 400, 10);
-
+        if (countdown > 0) {
+            const timeLeft = countdown - performance.now();
+            if (timeLeft > 0) {
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Starting in: ' + Math.ceil(timeLeft / 1000), canvas.width / 2, canvas.height / 2);
+            } else {
+                countdown = 0;
+                song.playbackRate = songSpeed;
+                song.play().catch(err => console.error('song failed:', err));
+            }
+        }
+        else {
         const time = song.currentTime;
         for (const note of tutorialChart) {
             if (note.hit || note.missed) continue;
@@ -485,6 +502,7 @@ function animate() {
                 }
             }
         }
+    }
 
 cursor1 = Math.max(1, cursor1 * 0.95);
     cursor2 = Math.max(1, cursor2 * 0.95);
@@ -535,7 +553,19 @@ cursor1 = Math.max(1, cursor1 * 0.95);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText('Score: ' + score, canvas.width - 400, 10);
-
+    if (countdown > 0) {
+        const remaining = countdown - performance.now();
+        if (remaining > 0) {
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Starting in: ' + Math.ceil(remaining / 1000), canvas.width / 2, canvas.height / 2);
+        } else {
+            countdown = 0;
+        }
+    }
+    else {
     note.approach -= 0.02 * note.approachspeed;
 
     if (note.approach <= 0.1) {
@@ -559,7 +589,7 @@ cursor1 = Math.max(1, cursor1 * 0.95);
     if (approach.complete && approach.naturalWidth > 0) {
         ctx.drawImage(approach, note.x - note.size * note.approach / 2, note.y - note.size * note.approach / 2, note.size * note.approach, note.size * note.approach);
     }
-
+}
 
     cursor1 = Math.max(1, cursor1 * 0.95);
     cursor2 = Math.max(1, cursor2 * 0.95);

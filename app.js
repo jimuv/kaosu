@@ -18,6 +18,15 @@ cursorImg3.src = 'assets/Bcursor.png';
 const cursorImg4 = new Image();
 cursorImg4.src = 'assets/Ycursor.png';
 
+const perfectImg = new Image();
+perfectImg.src = 'assets/Perfect.png';
+const greatImg = new Image();
+greatImg.src = 'assets/Great.png';
+const okayImg = new Image();
+okayImg.src = 'assets/Okay.png';
+const missImg = new Image();
+missImg.src = 'assets/x.png';
+
 const cursorSize = 48;
 let cursor1 = 1;
 let cursor2 = 1;
@@ -39,7 +48,36 @@ let justClicked = false;
 let gameScreen = 'menu';
 let countdown = 0;
 let score = 0;
+let judgements = [];
 let urTicks = [];
+
+function judgement(img, x, y) {
+    judgements.push({
+        img,
+        x,
+        y,
+        alpha: 1,
+        scale: 0.85
+    });
+}
+function drawJudgements() {
+    for (let i = judgements.length - 1; i >= 0; i--) {
+        const j = judgements[i];
+        if (j.img.complete && j.img.naturalWidth > 0) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, j.alpha);
+            ctx.drawImage(j.img, j.x - (j.img.width * j.scale) / 2, j.y - (j.img.height * j.scale) / 2, j.img.width * j.scale, j.img.height * j.scale);
+            ctx.restore();
+        }
+        j.y -= 0.4;
+        j.scale = Math.min(1, j.scale + 0.01);
+        j.alpha -= 0.02;
+        if (j.alpha <= 0) {
+            judgements.splice(i, 1);
+        }
+    }
+}
+
 let start = {
     x: canvas.width / 2 - 110,
     y: canvas.height / 2 - 25,
@@ -137,6 +175,7 @@ window.addEventListener('keydown', (event) => {
             target.hit = true;
             hitSound.cloneNode().play();
             const diff = Math.abs(target.time - t);
+            judgement(diff <= 0.1 ? perfectImg : diff <= 0.2 ? greatImg : okayImg, target.x, target.y);
             // if (diff <= 0.1) {
             //     score += 1;
             // } else if (diff <= 0.2) {
@@ -199,6 +238,7 @@ window.addEventListener('keydown', (event) => {
 
      if (Math.hypot(cursor1x - note.x, cursor1y - note.y) <= note.size / 2) {
         hitSound.cloneNode().play();
+        judgement(note.multi === 1 ? perfectImg : note.multi === 0.5 ? greatImg : okayImg, note.x, note.y);
         score+=1*note.multi;
         urTicks.push({offset: 1 - note.approach, alpha: 1});
         note.x = 50 + Math.random() * (canvas.width - 100);
@@ -211,6 +251,7 @@ window.addEventListener('keydown', (event) => {
         cursor2x = canvas.width - mouseX / 2
         cursor2y = mouseY / 2
         if (Math.hypot(cursor2x - note.x, cursor2y - note.y) <= note.size / 2) {
+            judgement(note.multi === 1 ? perfectImg : note.multi === 0.5 ? greatImg : okayImg, note.x, note.y);
             urTicks.push({offset: 1 - note.approach, alpha: 1});
             score+=1*note.multi;
             hitSound.cloneNode().play();
@@ -224,6 +265,7 @@ window.addEventListener('keydown', (event) => {
         cursor3x = mouseX / 2
         cursor3y = canvas.height - mouseY / 2
         if (Math.hypot(cursor3x - note.x, cursor3y - note.y) <= note.size / 2) {
+            judgement(note.multi === 1 ? perfectImg : note.multi === 0.5 ? greatImg : okayImg, note.x, note.y);
             score+=1*note.multi;
             urTicks.push({offset: 1 - note.approach, alpha: 1});
             hitSound.cloneNode().play();
@@ -237,6 +279,7 @@ window.addEventListener('keydown', (event) => {
         cursor4x = canvas.width - mouseX / 2
         cursor4y = canvas.height - mouseY / 2
         if (Math.hypot(cursor4x - note.x, cursor4y - note.y) <= note.size / 2) {
+            judgement(note.multi === 1 ? perfectImg : note.multi === 0.5 ? greatImg : okayImg, note.x, note.y);
             score+=1*note.multi;
             urTicks.push({offset: 1 - note.approach, alpha: 1});
             hitSound.cloneNode().play();
@@ -404,6 +447,7 @@ function animate() {
         if(hoveringLogo){
             menuOpen = !menuOpen;
         } else if (hoveringStart) {
+            judgements = [];
             countdown = performance.now() + 3000;
             gameScreen = 'game';
             canvas.requestPointerLock();
@@ -422,6 +466,7 @@ function animate() {
             }
             score = 0;
             urTicks = [];
+            judgements = [];
             song.currentTime = 0;
             song.playbackRate = songSpeed;
             // song.play().catch(err => console.error('song failed:', err));
@@ -468,7 +513,7 @@ function animate() {
         ctx.font = 'bold 24px Arial';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText('Score: ' + score, canvas.width - 400, 10);
+        ctx.fillText('Score: ' + score, canvas.width - 200, 10);
         if (countdown > 0) {
             const timeLeft = countdown - performance.now();
             if (timeLeft > 0) {
@@ -490,6 +535,7 @@ function animate() {
             if (time > note.time + 0.25) {
                 note.missed = true;
                 missSound.cloneNode().play();
+                judgement(missImg, note.x, note.y);
                 continue;
             }
             if (time >= note.time - approachSpeed) {
@@ -503,7 +549,7 @@ function animate() {
             }
         }
     }
-
+drawJudgements();
 cursor1 = Math.max(1, cursor1 * 0.95);
     cursor2 = Math.max(1, cursor2 * 0.95);
     cursor3 = Math.max(1, cursor3 * 0.95);
@@ -552,7 +598,7 @@ cursor1 = Math.max(1, cursor1 * 0.95);
     ctx.font = 'bold 24px Arial';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('Score: ' + score, canvas.width - 400, 10);
+    ctx.fillText('Score: ' + score, canvas.width - 200, 10);
     if (countdown > 0) {
         const remaining = countdown - performance.now();
         if (remaining > 0) {
@@ -569,6 +615,7 @@ cursor1 = Math.max(1, cursor1 * 0.95);
     note.approach -= 0.02 * note.approachspeed;
 
     if (note.approach <= 0.1) {
+        judgement(missImg, note.x, note.y);
         note.x = 50 + Math.random() * (canvas.width - 100);
         note.y = 50 + Math.random() * (canvas.height - 100);
         note.approach = 2.5;
@@ -590,6 +637,7 @@ cursor1 = Math.max(1, cursor1 * 0.95);
         ctx.drawImage(approach, note.x - note.size * note.approach / 2, note.y - note.size * note.approach / 2, note.size * note.approach, note.size * note.approach);
     }
 }
+drawJudgements();
 
     cursor1 = Math.max(1, cursor1 * 0.95);
     cursor2 = Math.max(1, cursor2 * 0.95);

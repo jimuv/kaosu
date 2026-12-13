@@ -26,6 +26,8 @@ const okayImg = new Image();
 okayImg.src = 'assets/Okay.png';
 const missImg = new Image();
 missImg.src = 'assets/x.png';
+const bgImg = new Image();
+bgImg.src = 'assets/bg.png';
 
 const cursorSize = 48;
 let cursor1 = 1;
@@ -350,6 +352,13 @@ const approachSpeed = 0.85;
 function animate() {
     ctx.fillStyle = 'rgb(51, 51, 53)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (bgImg.complete && bgImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+    }
+
     if (gameScreen === 'menu') {
     // ctx.fillStyle = 'black';
     // ctx.font = 'bold 36px Arial';
@@ -479,6 +488,8 @@ function animate() {
         ctx.drawImage(cursorImg, mouseX - cursorSize / 2, mouseY - cursorSize / 2, cursorSize, cursorSize);
     }
 } else if (gameScreen === 'tutorial') {
+    ctx.fillStyle = 'rgba(16, 16, 17, 0.81)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     const step = tutorialSteps[tutorialStep];
 
     ctx.fillStyle = 'white';
@@ -509,6 +520,8 @@ function animate() {
         ctx.drawImage(cursorImg4, canvas.width - mouseX / 2 - (cursorSize * cursor4) / 2, canvas.height - mouseY / 2 - (cursorSize * cursor4) / 2, (cursorSize * cursor4), (cursorSize * cursor4));
     }
 } else if (gameScreen === 'demo') {
+        ctx.fillStyle = 'rgba(16, 16, 17, 0.81)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = 'white';
         ctx.font = 'bold 24px Arial';
         ctx.textAlign = 'left';
@@ -593,7 +606,8 @@ cursor1 = Math.max(1, cursor1 * 0.95);
                 document.exitPointerLock();
             }
 }else if (gameScreen === 'game') {
-
+    ctx.fillStyle = 'rgba(16, 16, 17, 0.93)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = 'white';
     ctx.font = 'bold 24px Arial';
     ctx.textAlign = 'left';
